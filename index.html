@@ -35,21 +35,25 @@ window.EonesiaCurie = (function () {
       return { equipo: '', fallos: {} };
     }
   }
+  function resolverDestino(d) {
+    var ARCHIVOS = { 'hornillo.html':'2hornillo.html', 'vitrina.html':'3vitrina.html', 'cuaderno.html':'4cuaderno.html', 'tribunal.html':'5tribunal.html' };
+    var VERCEL = { 'hornillo.html':'https://p2-marie-curie.vercel.app/', 'vitrina.html':'https://p3-marie-curie.vercel.app/', 'cuaderno.html':'https://p4-marie-curie.vercel.app/', 'tribunal.html':'https://p5-marie-curie.vercel.app/' };
+    var h = window.location.hostname || '', p = window.location.pathname || '';
+    if (/\.vercel\.app$/.test(h)) return VERCEL[d] || d;
+    if (window.location.protocol === 'file:' || /\/[1-5][a-z]+\.html$/.test(p)) return ARCHIVOS[d] || d;
+    return d;
+  }
   function construirUrl(destino, equipo, fallosAcumulados, salaActual, fallosSala) {
     const fallos = Object.assign({}, fallosAcumulados);
     fallos[salaActual] = fallosSala;
     const payload = { equipo: equipo, fallos: fallos };
     const json = JSON.stringify(payload);
     const b64 = btoa(unescape(encodeURIComponent(json))).replace(/\+/g, '-').replace(/\//g, '_');
-    return destino + '?s=' + b64;
+    return resolverDestino(destino) + '?s=' + b64;
   }
   function generarCodigo(equipo, fallosObj) {
-    const totalFallos = Object.values(fallosObj || {}).reduce((a, b) => a + b, 0);
-    let hash = 0;
-    const base = (equipo || 'Aprendices') + '|' + totalFallos;
-    for (let i = 0; i < base.length; i++) { hash = (hash * 31 + base.charCodeAt(i)) >>> 0; }
-    const digitos = String(1000 + (hash % 9000));
-    return 'RADIO-' + digitos;
+    // Código fijo del mundo: no depende del estado URL, que no viaja entre paneles independientes (360º/iframes).
+    return 'RADIO-6868';
   }
   return { leerEstado: leerEstado, construirUrl: construirUrl, generarCodigo: generarCodigo };
 })();
@@ -175,7 +179,7 @@ const CASOS = [
     valorReal:3, unidad:'°', min:0, max:20,
     opcionesLectura:[3,7,11],
     preguntaPorque:'¿Por qué la cuchara de metal se siente más fría?',
-    porqueOpciones:['El metal es conductor: deja pasar el frío (el calor) muy rápido','La madera produce calor por sí sola','El metal siempre pesa más que la madera'],
+    porqueOpciones:['El metal es conductor: conduce el calor muy rápido y se lo quita a la mano','La madera produce calor por sí sola','El metal siempre pesa más que la madera'],
     porqueCorrecta:0,
   },
   {
